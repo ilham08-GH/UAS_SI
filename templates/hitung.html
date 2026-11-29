@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="mb-4">
+    <h1 class="page-title">Perhitungan MOORA</h1>
+    <p class="page-subtitle mb-0">Konfigurasi bobot kriteria dan filter merek untuk menghasilkan snapshot peringkat baru.</p>
+</div>
+
+<form method="POST" class="card-minimal p-4">
+    <div class="row g-3 mb-4">
+        <div class="col-md-5">
+            <label class="form-label small fw-semibold text-secondary">Filter Alternatif Smartphone</label>
+            <select name="id_merek" class="form-select">
+                <option value="">Semua Smartphone Android (Seluruh Merek)</option>
+                {% for m in merek_list %}
+                    <option value="{{ m.id_merek }}">Khusus Merek: {{ m.nama_merek }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-7">
+            <label class="form-label small fw-semibold text-secondary">Catatan Sesi (Opsional)</label>
+            <input type="text" name="catatan" class="form-control" placeholder="Contoh: Prioritas kapasitas baterai dan kamera utama">
+        </div>
+    </div>
+
+    <div class="mb-2 d-flex justify-content-between align-items-center">
+        <h6 class="fw-bold mb-0">Konfigurasi Bobot Kriteria</h6>
+        <small class="text-muted">Bobot akan dinormalisasi otomatis jika total tidak sama dengan 1.00</small>
+    </div>
+
+    <div class="border rounded-3 overflow-hidden mb-4">
+        <table class="table table-minimal align-middle">
+            <thead>
+                <tr>
+                    <th style="width:100px;">Kode</th>
+                    <th>Nama Kriteria</th>
+                    <th style="width:140px;">Sifat</th>
+                    <th style="width:200px;">Bobot Sesi</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for k in kriteria_list %}
+                <tr>
+                    <td class="fw-bold text-primary">{{ k.kode }}</td>
+                    <td class="fw-medium text-dark">{{ k.nama_kriteria }}</td>
+                    <td>
+                        <span class="{{ 'badge-benefit' if k.tipe == 'benefit' else 'badge-cost' }}">
+                            {{ k.tipe|upper }}
+                        </span>
+                    </td>
+                    <td>
+                        <input type="number" step="0.01" name="bobot_{{ k.id_kriteria }}" class="form-control form-control-sm" value="{{ k.bobot_default }}" required>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="text-end">
+        <button type="submit" class="btn btn-blue px-4">
+            <i class="bi bi-calculator me-1"></i> Hitung &amp; Simpan Hasil
+        </button>
+    </div>
+</form>
+{% endblock %}

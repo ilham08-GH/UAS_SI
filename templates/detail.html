@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2 no-print">
+    <div>
+        <div class="d-flex align-items-center gap-2">
+            <a href="{{ url_for('riwayat') }}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-left"></i></a>
+            <h1 class="page-title mb-0">Hasil MOORA — Sesi #{{ sesi.id_perhitungan }}</h1>
+        </div>
+        <p class="page-subtitle mb-0 mt-1">{{ sesi.tanggal_hitung }} &bull; {{ sesi.jumlah_alternatif }} Alternatif &bull; Oleh {{ sesi.username }}</p>
+    </div>
+    <div class="d-flex gap-2">
+        <div class="btn-group btn-group-sm">
+            <a href="{{ url_for('detail_perhitungan', id_perhitungan=sesi.id_perhitungan, limit=10) }}" class="btn {{ 'btn-blue' if limit == 10 else 'btn-outline-blue' }}">Top 10</a>
+            <a href="{{ url_for('detail_perhitungan', id_perhitungan=sesi.id_perhitungan, limit=50) }}" class="btn {{ 'btn-blue' if limit == 50 else 'btn-outline-blue' }}">Top 50</a>
+            <a href="{{ url_for('detail_perhitungan', id_perhitungan=sesi.id_perhitungan, limit=0) }}" class="btn {{ 'btn-blue' if limit == 0 else 'btn-outline-blue' }}">Semua</a>
+        </div>
+        <button onclick="window.print()" class="btn btn-sm btn-outline-secondary">
+            <i class="bi bi-printer me-1"></i> Cetak
+        </button>
+    </div>
+</div>
+
+<div class="card-minimal p-4 mb-4">
+    <div class="small fw-bold text-muted text-uppercase mb-3" style="letter-spacing:0.05em;">Snapshot Bobot Kriteria</div>
+    <div class="row g-2">
+        {% for b in bobot_snap %}
+        <div class="col-6 col-md-2">
+            <div class="p-3 rounded-3 border bg-light text-center h-100">
+                <div class="fw-bold text-primary small">{{ b.kode }}</div>
+                <div class="text-dark fw-medium text-truncate" style="font-size:0.8rem;" title="{{ b.nama_kriteria }}">{{ b.nama_kriteria }}</div>
+                <div class="fs-5 fw-bold text-dark my-1">{{ "%.2f"|format(b.bobot_snapshot) }}</div>
+                <span class="{{ 'badge-benefit' if b.tipe == 'benefit' else 'badge-cost' }}">{{ b.tipe }}</span>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<div class="card-minimal overflow-hidden">
+    <div class="table-responsive">
+        <table class="table table-minimal align-middle">
+            <thead>
+                <tr>
+                    <th>Rank</th>
+                    <th>Smartphone</th>
+                    <th>Merek</th>
+                    <th>RAM</th>
+                    <th>Kamera</th>
+                    <th>Storage</th>
+                    <th>Baterai</th>
+                    <th>Layar</th>
+                    <th>Harga (INR)</th>
+                    <th>Benefit</th>
+                    <th>Cost</th>
+                    <th class="text-end">Skor Y</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for r in hasil_list %}
+                <tr class="{{ 'row-highlight' if r.peringkat <= 3 else '' }}">
+                    <td><span class="rank-pill {{ 'top' if r.peringkat <= 3 else '' }}">{{ r.peringkat }}</span></td>
+                    <td class="fw-semibold text-dark">{{ r.nama_model }}</td>
+                    <td class="text-muted">{{ r.nama_merek }}</td>
+                    <td>{{ r.ram_mb }}</td>
+                    <td>{{ r.kamera_mp }}</td>
+                    <td>{{ r.storage_gb|int }}</td>
+                    <td>{{ r.baterai_mah }}</td>
+                    <td>{{ r.layar_inci }}</td>
+                    <td>{{ "{:,}".format(r.harga_inr) }}</td>
+                    <td>{{ "%.4f"|format(r.skor_benefit) }}</td>
+                    <td>{{ "%.4f"|format(r.skor_cost) }}</td>
+                    <td class="text-end text-primary fw-bold">{{ "%.4f"|format(r.skor_y) }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

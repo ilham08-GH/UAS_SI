@@ -1,0 +1,115 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+    <div>
+        <h1 class="page-title">Kelola Pengguna Sistem</h1>
+        <p class="page-subtitle mb-0">Manajemen akun dan hak akses: Administrator, Editor, dan Pegawai.</p>
+    </div>
+    <button class="btn btn-blue" data-bs-toggle="modal" data-bs-target="#modalTambahUser">
+        <i class="bi bi-person-plus-fill me-1"></i> Tambah Pengguna Baru
+    </button>
+</div>
+
+<div class="card-minimal overflow-hidden">
+    <div class="table-responsive">
+        <table class="table table-minimal align-middle">
+            <thead>
+                <tr>
+                    <th style="width:70px;">ID</th>
+                    <th>Username</th>
+                    <th>Peran (Hak Akses)</th>
+                    <th>Dibuat Pada</th>
+                    <th class="text-end" style="width:120px;">Aksi</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for u in user_list %}
+                <tr>
+                    <td class="text-muted">#{{ u.id_pengguna }}</td>
+                    <td class="fw-semibold text-dark">
+                        <div class="d-flex align-items-center gap-2">
+                            <div class="d-flex align-items-center justify-content-center fw-bold" style="width:30px; height:30px; border-radius:50%; background: #e0f2fe; color:#0284c7; font-size:0.8rem;">
+                                {{ u.username[0]|upper }}
+                            </div>
+                            <span>{{ u.username }}</span>
+                            {% if u.id_pengguna == session.get('id_pengguna') %}
+                            <span class="badge bg-light text-secondary border" style="font-size:0.65rem;">(Anda)</span>
+                            {% endif %}
+                        </div>
+                    </td>
+                    <td>
+                        {% if u.peran == 'admin' %}
+                        <span class="badge bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25 px-2 py-1 rounded-pill fw-semibold">
+                            <i class="bi bi-shield-lock-fill me-1"></i> Administrator
+                        </span>
+                        {% elif u.peran == 'editor' %}
+                        <span class="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25 px-2 py-1 rounded-pill fw-semibold">
+                            <i class="bi bi-pencil-square me-1"></i> Editor
+                        </span>
+                        {% else %}
+                        <span class="badge bg-info bg-opacity-10 text-info-emphasis border border-info border-opacity-25 px-2 py-1 rounded-pill fw-semibold">
+                            <i class="bi bi-person-badge-fill me-1"></i> Pegawai
+                        </span>
+                        {% endif %}
+                    </td>
+                    <td class="text-muted small">{{ u.dibuat_pada }}</td>
+                    <td class="text-end">
+                        {% if u.id_pengguna == session.get('id_pengguna') %}
+                        <button class="btn btn-sm btn-light text-muted border-0" disabled title="Tidak bisa menghapus akun sendiri">
+                            <i class="bi bi-slash-circle"></i>
+                        </button>
+                        {% else %}
+                        <form method="POST" onsubmit="return confirm('Hapus pengguna \'{{ u.username }}\'?')" class="d-inline">
+                            <input type="hidden" name="aksi" value="hapus">
+                            <input type="hidden" name="id_pengguna" value="{{ u.id_pengguna }}">
+                            <button type="submit" class="btn btn-sm btn-outline-danger" title="Hapus Pengguna">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </form>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Modal Tambah Pengguna -->
+<div class="modal fade" id="modalTambahUser" tabindex="-1" aria-labelledby="modalTambahUserLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <form method="POST" class="modal-content border-0 shadow">
+            <input type="hidden" name="aksi" value="tambah">
+            <div class="modal-header border-bottom">
+                <h5 class="modal-title fw-bold" id="modalTambahUserLabel"><i class="bi bi-person-plus text-primary me-2"></i>Tambah Pengguna Baru</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+            </div>
+            <div class="modal-body p-4">
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold text-secondary">Username</label>
+                    <input type="text" name="username" class="form-control" placeholder="Pilih username unik (min. 3 karakter)" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold text-secondary">Password</label>
+                    <input type="password" name="password" class="form-control" placeholder="Password akun (min. 4 karakter)" required>
+                </div>
+                <div class="mb-2">
+                    <label class="form-label small fw-semibold text-secondary">Peran &amp; Hak Akses</label>
+                    <select name="peran" class="form-select" required>
+                        <option value="pegawai" selected>Pegawai — Hanya Melihat HP &amp; Menghitung MOORA</option>
+                        <option value="editor">Editor — Kelola Data HP &amp; Merek (Tidak Bisa Tambah User)</option>
+                        <option value="admin">Administrator — Akses Penuh Termasuk Kelola User</option>
+                    </select>
+                    <small class="text-muted mt-1 d-block" style="font-size:0.75rem;">
+                        <strong>Catatan:</strong> Editor memiliki kewenangan mengedit data master HP dan kriteria, namun tidak dapat menambah/menghapus pengguna.
+                    </small>
+                </div>
+            </div>
+            <div class="modal-footer border-top bg-light">
+                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Batal</button>
+                <button type="submit" class="btn btn-blue btn-sm px-3">Simpan Pengguna</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

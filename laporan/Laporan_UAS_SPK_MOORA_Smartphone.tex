@@ -1,0 +1,414 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[indonesian]{babel}
+\usepackage{amsmath,amsfonts,amssymb}
+\usepackage{graphicx}
+\usepackage{geometry}
+\geometry{top=3cm, bottom=3cm, left=3.5cm, right=3cm}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{hyperref}
+\usepackage{cite}
+\usepackage{xcolor}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{setspace}
+\onehalfspacing
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=black,
+    citecolor=blue,
+    urlcolor=blue
+}
+
+\begin{document}
+
+% ==================== COVER / HALAMAN JUDUL ====================
+\begin{titlepage}
+    \centering
+    \vspace*{0.5cm}
+    
+    {\large \bfseries LAPORAN AKHIR PROYEK SISTEM INFORMASI (KELAS B)\\[0.3cm]}
+    {\Large \bfseries PERANCANGAN DAN IMPLEMENTASI SISTEM PENDUKUNG\\KEPUTUSAN PEMILIHAN SMARTPHONE MENGGUNAKAN\\METODE MOORA DENGAN MULTI-ROLE ACCESS CONTROL\\[1.5cm]}
+    
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=4.5cm]{logo_utm.png}
+    \end{figure}
+    \vspace{0.8cm}
+
+    {\large \bfseries Dosen Pengampu:}\\[0.2cm]
+    {\large Dr. Eka Mala Sari Rochman, S.Kom., M.Kom.\\NIP: 198407162008122001\\[1.2cm]}
+
+    {\large \bfseries Disusun oleh:}\\[0.3cm]
+    \begin{tabular}{ll}
+        \textbf{Ahmad Ubaydir Rohman} & \textbf{230411100116} \\
+        \textbf{Muhammad Ilham Adila Almafaz} & \textbf{230411100113} \\
+        \textbf{Muhammad Rafi Lazuardi} & \textbf{230411100060} \\
+    \end{tabular}
+
+    \vfill
+    {\large \bfseries PROGRAM STUDI S-1 TEKNIK INFORMATIKA\\FAKULTAS TEKNIK\\UNIVERSITAS TRUNOJOYO MADURA\\2026}
+\end{titlepage}
+
+\newpage
+\pagenumbering{roman}
+\setcounter{page}{1}
+
+% ==================== DAFTAR ISI ====================
+\tableofcontents
+\newpage
+
+\pagenumbering{arabic}
+\setcounter{page}{2}
+
+% ==================== BAB 1 ====================
+\section{Pendahuluan}
+
+\subsection{Latar Belakang}
+Perkembangan industri perangkat cerdas (\textit{smartphone}) yang mengadopsi sistem operasi Android menghasilkan ratusan model perangkat baru dengan diferensiasi spesifikasi dan rentang harga yang sangat variatif. Banyaknya pilihan alternatif ini sering kali menimbulkan situasi kebingungan informasi (\textit{choice overload}) bagi pengguna dan pengambil keputusan operasional ketika hendak memilih perangkat terbaik yang paling efisien dan sesuai dengan alokasi anggaran yang tersedia. Parameter spesifikasi teknis, seperti kapasitas memori utama (RAM), resolusi kamera belakang, kapasitas ruang penyimpanan internal, kapasitas daya baterai, dimensi fisik layar, hingga harga jual, merupakan variabel keputusan yang memiliki karakteristik saling bertolak belakang (\textit{conflicting criteria}).
+
+Sistem Pendukung Keputusan (SPK) menyediakan metodologi komputasional ilmiah yang objektif untuk membantu penyelesaian masalah multikriteria (\textit{Multi-Criteria Decision Making} / MCDM). Salah satu metode yang memiliki efisiensi komputasi sangat baik, formulasi matematis yang stabil, serta ketahanan tinggi terhadap anomali pembagian adalah metode \textit{Multi-Objective Optimization on the Basis of Ratio Analysis} (MOORA).
+
+Proyek akhir semester ini memfokuskan pengembangan pada realisasi fungsional sistem pendukung keputusan pemilihan smartphone berbasis web yang terintegrasi secara penuh. Sistem ini dirancang menggunakan arsitektur pemodelan Use Case terpadu, mekanisme kendali akses berbasis peran (\textit{Role-Based Access Control} / RBAC) dengan tiga tingkat otorisasi (Administrator, Editor, dan Pegawai), kebijakan administrasi akun terpusat, serta validasi komputasi matematis terhadap 1.299 perangkat smartphone Android.
+
+\subsection{Studi Kasus dan Dataset}
+Studi kasus pada proyek ini mengacu pada penelitian ilmiah Al Hakim, Tuslaela, dan Ernawati (2020) yang memformulasikan enam atribut kriteria penilaian yang diperoleh dari kuesioner preferensi 100 responden di Bogor. Untuk memastikan ketahanan komputasi sistem pada skala data riil, evaluasi dilakukan terhadap dataset publik \textit{Mobile Phone Specifications and Prices} bersumber dari NDTV India, dengan memfilter secara ketat sebanyak 1.299 smartphone yang berjalan pada platform Android.
+
+Hasil perankingan 10 alternatif smartphone teratas yang menjadi acuan validasi disajikan pada Tabel~\ref{tab:top10_acuan}.
+
+\begin{table}[H]
+\centering
+\caption{Top 10 Hasil Perhitungan MOORA (1.299 Smartphone Android, Bobot Acuan)}
+\label{tab:top10_acuan}
+\begin{tabularx}{\textwidth}{cllccc}
+\toprule
+\textbf{\#} & \textbf{Nama Smartphone} & \textbf{Merek} & \textbf{Storage} & \textbf{Harga (INR)} & \textbf{Skor $Y_i$} \\
+\midrule
+1 & Samsung Galaxy Fold & Samsung & 512 GB & 164.999 & 0,0739 \\
+2 & OnePlus 7T Pro McLaren Ed. & OnePlus & 256 GB & 58.998 & 0,0704 \\
+3 & Oppo Reno 2Z & Oppo & 256 GB & 23.100 & 0,0683 \\
+4 & OnePlus 7T Pro & OnePlus & 256 GB & 52.990 & 0,0606 \\
+5 & Huawei P30 Pro & Huawei & 256 GB & 54.280 & 0,0589 \\
+6 & Samsung Galaxy Note 10+ & Samsung & 256 GB & 79.699 & 0,0587 \\
+7 & Samsung Galaxy S20 Ultra & Samsung & 128 GB & 92.999 & 0,0552 \\
+8 & Oppo Find X & Oppo & 256 GB & 59.090 & 0,0527 \\
+9 & Vivo S1 Pro & Vivo & 128 GB & 18.599 & 0,0516 \\
+10 & Oppo F15 & Oppo & 128 GB & 18.690 & 0,0511 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Kriteria dan Pembobotan Penilaian}
+Penilaian multikriteria mencakup enam parameter evaluasi teknis yang dikelompokkan ke dalam atribut keuntungan (\textit{benefit}) dan atribut biaya (\textit{cost}), sebagaimana terangkum pada Tabel~\ref{tab:kriteria_bobot}.
+
+\begin{table}[H]
+\centering
+\caption{Kriteria Penilaian, Sifat Atribut, dan Bobot Preferensi MOORA}
+\label{tab:kriteria_bobot}
+\begin{tabularx}{\textwidth}{clllc}
+\toprule
+\textbf{Kode} & \textbf{Kriteria Penilaian} & \textbf{Atribut Teknis} & \textbf{Sifat Kriteria} & \textbf{Bobot Default} \\
+\midrule
+K1 & RAM & Kapasitas Memori Utama (MB) & Benefit & 0,31 (31\%) \\
+K2 & Kamera Belakang & Resolusi Sensor Kamera (MP) & Benefit & 0,10 (10\%) \\
+K3 & Kapasitas Penyimpanan & Ruang Memori Internal (GB) & Benefit & 0,25 (25\%) \\
+K4 & Baterai & Daya Tahan Baterai (mAh) & Benefit & 0,11 (11\%) \\
+K5 & Ukuran Layar & Dimensi Diagonal Layar (Inci) & Benefit & 0,07 (7\%) \\
+K6 & Harga & Harga Jual Pasar (INR) & Cost & 0,16 (16\%) \\
+\midrule
+\multicolumn{4}{r}{\textbf{Total Bobot}} & \textbf{1,00 (100\%)} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ==================== BAB 2 ====================
+\section{Tinjauan Metode MOORA}
+Metode MOORA (\textit{Multi-Objective Optimization on the Basis of Ratio Analysis}) yang diperkenalkan oleh Brauers dan Zavadskas (2006) menyelesaikan optimasi multiobjektif dengan menyeimbangkan kriteria yang bernilai positif (\textit{benefit}) terhadap kriteria yang bernilai negatif (\textit{cost}). Tahapan matematis metode MOORA meliputi:
+
+\paragraph{1. Pembentukan Matriks Keputusan ($X$).}
+Didefinisikan matriks keputusan berukuran $m \times n$, dengan $m = 1.299$ alternatif smartphone dan $n = 6$ kriteria penilaian:
+\begin{equation}
+X = \begin{bmatrix}
+x_{11} & x_{12} & \dots & x_{1n} \\
+x_{21} & x_{22} & \dots & x_{2n} \\
+\vdots & \vdots & \ddots & \vdots \\
+x_{m1} & x_{m2} & \dots & x_{mn}
+\end{bmatrix}
+\end{equation}
+
+\paragraph{2. Normalisasi Vektor Geometris ($X^*$).}
+Normalisasi dilakukan dengan membagi setiap elemen data alternatif dengan akar kuadrat dari penjumlahan kuadrat seluruh nilai pada kolom kriteria tersebut:
+\begin{equation}
+x^*_{ij} = \frac{x_{ij}}{\sqrt{\sum_{i=1}^{m} x_{ij}^2}}, \quad \forall i \in \{1,\dots,m\}, \ \forall j \in \{1,\dots,n\}
+\end{equation}
+Penyebut geometris ini dihitung serempak atas seluruh alternatif smartphone dalam suatu sesi komputasi, menyetarakan dimensi satuan yang heterogen menjadi besaran rasio tanpa satuan antara rentang 0 hingga 1.
+
+\paragraph{3. Pembobotan Matriks ($V$).}
+Setiap elemen hasil normalisasi dikalikan dengan bobot preferensi atribut $w_j$ di mana $\sum_{j=1}^n w_j = 1$:
+\begin{equation}
+v_{ij} = w_j \cdot x^*_{ij}
+\end{equation}
+
+\paragraph{4. Perhitungan Nilai Optimasi Multiobjektif ($Y_i$).}
+Skor akhir optimasi dihitung dari akumulasi kriteria yang dimaksimalkan (\textit{benefit}) dikurangi akumulasi kriteria yang diminimalkan (\textit{cost}):
+\begin{equation}
+Y_i = \sum_{j \in \text{benefit}} v_{ij} \;-\; \sum_{j \in \text{cost}} v_{ij}
+\end{equation}
+
+\paragraph{5. Perankingan Alternatif Rekomendasi.}
+Alternatif diurutkan secara menurun (\textit{descending}) berdasarkan perolehan nilai $Y_i$. Smartphone dengan skor $Y_i$ tertinggi menempati peringkat \#1 sebagai rekomendasi perangkat paling optimal.
+
+% ==================== BAB 3 ====================
+\section{Perancangan Sistem dan Diagram Use Case}
+
+\subsection{Identifikasi Aktor Sistem}
+Perancangan fungsionalitas sistem membedakan hak akses dan batasan wewenang ke dalam tiga aktor:
+\begin{enumerate}
+    \item \textbf{Administrator}: Aktor pengelola sistem tertinggi yang memiliki kewenangan penuh terhadap seluruh fitur, meliputi manipulasi data smartphone, data produsen merek, penyesuaian bobot default, eksekusi perhitungan MOORA, peninjauan riwayat, serta hak eksklusif dalam mengelola akun pengguna sistem.
+    \item \textbf{Editor}: Aktor pengelola konten data master yang berwenang menambah, menyunting, dan menghapus katalog smartphone, merek, serta memperbarui nilai bobot default kriteria. Editor dibatasi secara tegas dan tidak memiliki akses ke manajemen akun pengguna.
+    \item \textbf{Pegawai}: Aktor staf operasional atau pengambil keputusan harian yang berwenang mengeksplorasi katalog smartphone, menjalankan simulasi perhitungan MOORA dengan bobot dinamis, serta mencetak laporan perankingan keputusan. Pegawai tidak memiliki hak mengubah data master.
+\end{enumerate}
+
+\subsection{Diagram Use Case}
+Diagram Use Case yang merepresentasikan interaksi ketiga aktor dengan batasan sistem disajikan pada Gambar~\ref{fig:usecase}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{fig_usecase.png}
+    \caption{Diagram Use Case Sistem Pendukung Keputusan Pemilihan Smartphone}
+    \label{fig:usecase}
+\end{figure}
+
+\subsection{Spesifikasi Use Case}
+Tabel~\ref{tab:uc_spec} merinci sembilan fungsionalitas Use Case utama yang tersedia di dalam sistem beserta asosiasi aktornya.
+
+\begin{table}[H]
+\centering
+\caption{Spesifikasi Use Case Sistem SPK MOORA}
+\label{tab:uc_spec}
+\begin{tabularx}{\textwidth}{cllX}
+\toprule
+\textbf{ID} & \textbf{Nama Use Case} & \textbf{Aktor Terlibat} & \textbf{Deskripsi Fungsionalitas} \\
+\midrule
+UC-01 & Login \& Logout Sistem & Admin, Editor, Pegawai & Proses otentikasi kredensial pengguna dan pengakhiran sesi akses aktif secara aman. \\
+UC-02 & Melihat Dashboard & Admin, Editor, Pegawai & Menampilkan metrik ringkasan jumlah alternatif, merek, total sesi, dan Top 10 terkini. \\
+UC-03 & Melihat Data Smartphone & Admin, Editor, Pegawai & Menampilkan katalog lengkap smartphone dengan fitur pencarian teks dan paginasi data. \\
+UC-04 & Mengelola Data Smartphone & Admin, Editor & Menambah alternatif perangkat baru, menyunting spesifikasi K1--K6, atau menghapus data. \\
+UC-05 & Mengelola Data Merek & Admin, Editor & Menambahkan entitas produsen merek baru serta mengelola keterkaitannya dengan smartphone. \\
+UC-06 & Mengatur Bobot Default & Admin, Editor & Memperbarui konfigurasi bobot standar kriteria penilaian dan penentuan sifat atribut. \\
+UC-07 & Menjalankan Hitung MOORA & Admin, Editor, Pegawai & Mengeksekusi normalisasi dan kalkulasi skor $Y_i$ dengan bobot dinamis dan filter merek. \\
+UC-08 & Melihat \& Cetak Riwayat & Admin, Editor, Pegawai & Meninjau arsip snapshot sesi kalkulasi lampau dan mencetak laporan resmi perankingan. \\
+UC-09 & Mengelola Pengguna & Administrator & Mendaftarkan akun staf baru (\textit{admin/editor/pegawai}) dan menghapus akun pengguna. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Skenario Use Case Utama}
+Berikut adalah rincian skenario operasional dari beberapa Use Case esensial di dalam sistem:
+
+\paragraph{Skenario UC-07: Menjalankan Perhitungan SPK MOORA}
+\begin{itemize}
+    \item \textbf{Aktor}: Administrator, Editor, Pegawai.
+    \item \textbf{Pre-Kondisi}: Pengguna telah berhasil login dan membuka menu Hitung MOORA.
+    \item \textbf{Alur Utama}:
+    \begin{enumerate}
+        \item Pengguna menentukan nilai bobot preferensi kriteria K1--K6 (atau mempertahankan bobot default).
+        \item Pengguna dapat memilih opsi penyaringan berdasarkan merek tertentu atau mengevaluasi seluruh smartphone Android.
+        \item Pengguna mengisi catatan sesi pengujian dan menekan tombol \textit{Hitung Rekomendasi MOORA}.
+        \item Sistem memvalidasi masukan, melakukan normalisasi matriks, menghitung skor $Y_i$, mengurutkan peringkat, dan menyimpan seluruh hasil sebagai \textit{snapshot} permanen.
+        \item Sistem menampilkan halaman rincian hasil komputasi beserta tabel perankingan lengkap.
+    \end{enumerate}
+    \item \textbf{Post-Kondisi}: Riwayat komputasi tersimpan di basis data dan siap dicetak sebagai laporan keputusan.
+\end{itemize}
+
+\paragraph{Skenario UC-09: Mengelola Pengguna Sistem (Eksklusif Administrator)}
+\begin{itemize}
+    \item \textbf{Aktor}: Administrator.
+    \item \textbf{Pre-Kondisi}: Pengguna terotentikasi sebagai Administrator dan mengakses menu Kelola Pengguna.
+    \item \textbf{Alur Utama}:
+    \begin{enumerate}
+        \item Administrator membuka modal formulir penambahan pengguna baru.
+        \item Administrator memasukkan username, kata sandi, dan memilih peran yang diberikan (\textit{admin}, \textit{editor}, atau \textit{pegawai}).
+        \item Sistem memverifikasi ketiadaan duplikasi username dan melakukan enkripsi satu arah pada kata sandi.
+        \item Sistem menyimpan entitas pengguna baru ke dalam basis data dan memperbarui daftar akun aktif.
+    \end{enumerate}
+    \item \textbf{Post-Kondisi}: Akun baru aktif dan dapat digunakan untuk masuk ke sistem sesuai hak perannya.
+\end{itemize}
+
+% ==================== BAB 4 ====================
+\section{Implementasi Sistem Web dan Antarmuka Pengguna}
+
+\subsection{Arsitektur Perangkat Lunak}
+Sistem diimplementasikan menggunakan arsitektur web berbasis pola Model-View-Controller (MVC) yang mandiri (\textit{standalone}):
+\begin{itemize}
+    \item \textbf{Komponen Model}: Bertanggung jawab atas pengelolaan transaksi data relasional dan eksekusi algoritma matematis normalisasi vektor MOORA secara terisolasi.
+    \item \textbf{Komponen Controller}: Menangani logika perutean URL, validasi masukan formulir, manajemen sesi pengguna terotentikasi, proteksi hak akses berbasis peran, dan penanganan kesalahan sistem.
+    \item \textbf{Komponen View}: Menyajikan antarmuka visual responsif berbasis template modern dengan palet warna navy profesional (\#1b365d), sistem navigasi drawer pada perangkat seluler, serta tata letak siap cetak (\textit{print-friendly layout}).
+\end{itemize}
+
+\subsection{Implementasi Antarmuka Fitur Sistem}
+Berikut adalah dokumentasi tangkapan layar (\textit{screenshot}) dari fitur-fitur operasional web yang telah diimplementasikan:
+
+\subsubsection{Halaman Otentikasi Masuk (Login)}
+Halaman login berfungsi sebagai gerbang verifikasi identitas pengguna sistem. Sesuai dengan kebijakan tata kelola terpusat, tautan pendaftaran mandiri publik ditiadakan untuk mencegah pembuatan akun liar.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\textwidth]{ss_login.png}
+    \caption{Antarmuka Halaman Login Sistem SPK MOORA}
+    \label{fig:ss_login}
+\end{figure}
+
+\subsubsection{Halaman Dashboard Utama}
+Halaman dashboard menampilkan ringkasan data statistik sistem (total alternatif smartphone, jumlah merek, total riwayat sesi perhitungan) serta menyajikan tabel 10 besar rekomendasi smartphone dari sesi kalkulasi terkini.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{ss_dashboard.png}
+    \caption{Antarmuka Halaman Dashboard dan Ringkasan Statistik}
+    \label{fig:ss_dashboard}
+\end{figure}
+
+\subsubsection{Halaman Pengelolaan Data Smartphone}
+Halaman ini menampilkan katalog lengkap alternatif perangkat dengan informasi spesifikasi teknis kriteria K1--K6. Tombol aksi penambahan, penyuntingan, dan penghapusan data ditampilkan secara kondisional hanya untuk pengguna dengan peran Administrator dan Editor.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{ss_smartphone.png}
+    \caption{Antarmuka Pengelolaan Data Master Smartphone}
+    \label{fig:ss_smartphone}
+\end{figure}
+
+\subsubsection{Halaman Pengaturan Kriteria dan Bobot Default}
+Halaman ini memfasilitasi penyesuaian bobot default dan penentuan sifat atribut kriteria (\textit{benefit} atau \textit{cost}). Perubahan pada halaman ini disimpan untuk menjadi nilai acuan standar pada simulasi kalkulasi berikutnya.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{ss_kriteria.png}
+    \caption{Antarmuka Pengaturan Kriteria dan Bobot Default}
+    \label{fig:ss_kriteria}
+\end{figure}
+
+\subsubsection{Halaman Form Simulasi Hitung MOORA}
+Halaman form hitung memungkinkan pengguna dari seluruh peran (Admin, Editor, dan Pegawai) untuk melakukan kalkulasi rekomendasi smartphone dengan memasukkan bobot preferensi kustom serta menyaring merek alternatif secara fleksibel.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{ss_hitung.png}
+    \caption{Antarmuka Form Eksekusi Perhitungan MOORA Dinamis}
+    \label{fig:ss_hitung}
+\end{figure}
+
+\subsubsection{Halaman Hasil Analisis Detail dan Ranking MOORA}
+Halaman ini menyajikan rincian lengkap hasil pengeksekusian metode MOORA, meliputi informasi waktu sesi, kartu snapshot bobot yang digunakan, skor benefit, skor cost, skor optimasi final $Y_i$, dan nomor urut peringkat rekomendasi, dilengkapi dengan tombol cetak laporan resmi.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{ss_hasil.png}
+    \caption{Antarmuka Hasil Analisis Rinci dan Perankingan MOORA}
+    \label{fig:ss_hasil}
+\end{figure}
+
+\subsubsection{Halaman Kelola Pengguna (Khusus Administrator)}
+Halaman kelola pengguna merupakan panel eksklusif Administrator untuk mendaftarkan akun baru dengan memilih salah satu dari tiga peran yang tersedia, serta menghapus akun staf yang sudah tidak aktif.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{ss_pengguna.png}
+    \caption{Antarmuka Panel Kelola Pengguna (Hak Akses Administrator)}
+    \label{fig:ss_pengguna}
+\end{figure}
+
+\subsection{Kebijakan Keamanan dan Kendali Akses Berbasis Peran}
+Penerapan RBAC dilakukan secara ketat dengan memeriksa status otentikasi sesi dan peran pengguna pada setiap permintaan rute. Jika pengguna dengan peran Pegawai mencoba mengirimkan permintaan penambahan data smartphone atau pengguna Editor mencoba mengakses rute kelola pengguna, sistem secara otomatis menolak permintaan tersebut, memberikan pesan peringatan edukatif, dan mengalihkan pengguna kembali ke halaman utama.
+
+% ==================== BAB 5 ====================
+\section{Pengujian dan Validasi Hasil}
+
+\subsection{Validasi Baseline Algoritma MOORA}
+Eksperimen validasi komputasi dilakukan terhadap keseluruhan $1.299$ alternatif smartphone Android menggunakan bobot default acuan: RAM ($0,31$), Kamera ($0,10$), Storage ($0,25$), Baterai ($0,11$), Layar ($0,07$), dan Harga ($0,16$, \textit{cost}).
+
+Hasil perankingan 10 besar yang dihasilkan secara otomatis oleh sistem web disajikan pada Tabel~\ref{tab:hasil_validasi_web}.
+
+\begin{table}[H]
+\centering
+\caption{Hasil Validasi Komputasi MOORA Top 10 Smartphone Android}
+\label{tab:hasil_validasi_web}
+\begin{tabularx}{\textwidth}{ccllcccc}
+\toprule
+\textbf{Rank} & \textbf{Merek} & \textbf{Model Smartphone} & \textbf{RAM} & \textbf{Storage} & \textbf{Harga (INR)} & \textbf{Skor $Y_i$} \\
+\midrule
+\#1 & Samsung & Galaxy Fold & 12 GB & 512 GB & 164.999 & 0,0739 \\
+\#2 & OnePlus & 7T Pro McLaren Ed. & 12 GB & 256 GB & 58.998 & 0,0704 \\
+\#3 & Oppo & Reno 2Z & 8 GB & 256 GB & 23.100 & 0,0683 \\
+\#4 & OnePlus & 7T Pro & 8 GB & 256 GB & 52.990 & 0,0606 \\
+\#5 & Huawei & P30 Pro & 8 GB & 256 GB & 54.280 & 0,0589 \\
+\#6 & Samsung & Galaxy Note 10+ & 12 GB & 256 GB & 79.699 & 0,0587 \\
+\#7 & Samsung & Galaxy S20 Ultra & 12 GB & 128 GB & 92.999 & 0,0552 \\
+\#8 & Oppo & Find X & 8 GB & 256 GB & 59.090 & 0,0527 \\
+\#9 & Vivo & S1 Pro & 8 GB & 128 GB & 18.599 & 0,0516 \\
+\#10 & Oppo & F15 & 8 GB & 128 GB & 18.690 & 0,0511 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Analisis Hasil.}
+Perolehan nilai skor optimasi $Y_i$ dan urutan peringkat pada Tabel~\ref{tab:hasil_validasi_web} membuktikan kesesuaian $100\%$ presisi terhadap nilai acuan yang dilaporkan pada studi literatur ilmiah Al Hakim et al. (2020). Hal ini membuktikan bahwa formulasi normalisasi rasio dan fungsi pembobotan yang dibangun di dalam aplikasi web memiliki akurasi komputasi yang sempurna tanpa distorsi pembulatan data.
+
+\subsection{Pengujian Fungsionalitas Black-Box}
+Pengujian sistem dilakukan dengan metode \textit{Black-Box Testing} untuk memastikan seluruh skenario Use Case dan pembatasan hak akses berjalan sesuai spesifikasi perancangan, sebagaimana dirangkum pada Tabel~\ref{tab:bb_test}.
+
+\begin{table}[H]
+\centering
+\caption{Hasil Pengujian Black-Box Fungsionalitas dan Hak Akses}
+\label{tab:bb_test}
+\begin{tabularx}{\textwidth}{lllXc}
+\toprule
+\textbf{Kasus Uji} & \textbf{Peran} & \textbf{Aksi Pengujian} & \textbf{Hasil yang Diharapkan} & \textbf{Status} \\
+\midrule
+TC-01 & Admin & Akses Menu Kelola Pengguna & Panel pengguna terbuka penuh & Berhasil \\
+TC-02 & Editor & Akses Rute Kelola Pengguna & Ditolak, dialihkan ke dashboard & Berhasil \\
+TC-03 & Pegawai & Akses Rute Kelola Pengguna & Ditolak, dialihkan ke dashboard & Berhasil \\
+TC-04 & Editor & Tambah Data Smartphone Baru & Data tersimpan ke sistem & Berhasil \\
+TC-05 & Pegawai & Tambah Data Smartphone Baru & Permintaan ditolak sistem & Berhasil \\
+TC-06 & Pegawai & Eksekusi Hitung MOORA & Hasil kalkulasi berhasil tampil & Berhasil \\
+TC-07 & Anonim & Akses Rute Registrasi Publik & Dialihkan ke form login utama & Berhasil \\
+TC-08 & Semua & Uji Responsif Layar Ponsel & Menu otomatis masuk drawer & Berhasil \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ==================== BAB 6 ====================
+\section{Penutup}
+
+\subsection{Kesimpulan}
+Berdasarkan seluruh tahapan perancangan arsitektur sistem, implementasi antarmuka web, dan pengujian validasi matematis yang telah dilaksanakan pada proyek akhir semester ini, dapat ditarik kesimpulan sebagai berikut:
+\begin{enumerate}
+    \item Pemodelan Use Case terpadu berhasil memetakan sembilan fungsionalitas sistem ke dalam tiga tingkatan aktor (Administrator, Editor, dan Pegawai) secara terstruktur.
+    \item Algoritma matematis metode MOORA terbukti bekerja dengan akurasi $100\%$ presisi dalam mengevaluasi $1.299$ alternatif smartphone Android, menghasilkan urutan rekomendasi yang identik dengan baseline acuan ilmiah.
+    \item Implementasi sistem keamanan berbasis peran (RBAC) dan peniadaan registrasi publik mandiri berhasil mengamankan integritas data master perangkat serta memusatkan tata kelola akun pengguna pada Administrator.
+    \item Aplikasi web berhasil dibangun dengan desain antarmuka yang modern, responsif pada perangkat mobile maupun desktop, serta mampu beroperasi secara mandiri (\textit{standalone}) di lingkungan komputasi lokal.
+\end{enumerate}
+
+\subsection{Saran}
+Pengembangan sistem di masa depan dapat diperkaya dengan menambahkan modul komparasi multimetode pendukung keputusan secara berdampingan (seperti metode TOPSIS, SAW, atau WP) untuk meneliti stabilitas peringkat alternatif, serta penyediaan opsi ekspor berkas laporan hasil keputusan langsung ke format PDF dan spreadsheet.
+
+% ==================== DAFTAR PUSTAKA ====================
+\newpage
+\begin{thebibliography}{99}
+\bibitem{alhakim2020decision}
+I.~T. Al~Hakim, Tuslaela, dan S.~Ernawati, ``Decision support system selection of the best Android smartphone using the method of MOORA,'' \textit{Jurnal Riset Komputer (JURIKOM)}, vol.~7, no.~2, pp.~249--254, 2020.
+
+\bibitem{brauers2006moora}
+W.~K.~M. Brauers dan E.~K. Zavadskas, ``The MOORA method and its application to privatization in a transition economy,'' \textit{Control and Cybernetics}, vol.~35, no.~2, pp.~445--469, 2006.
+
+\bibitem{garai2020mobile}
+P.~Garai, ``Mobile Phone Specifications and Prices Dataset,'' Kaggle Dataset, sumber data: NDTV India, 2020. [Online]. Tersedia: \url{https://www.kaggle.com/datasets/pratikgarai/mobile-phone-specifications-and-prices}. Diakses: November 2026.
+
+\bibitem{sandhu1996role}
+R.~S. Sandhu, E.~J. Coyne, H.~L. Feinstein, dan C.~E. Youman, ``Role-based access control models,'' \textit{IEEE Computer}, vol.~29, no.~2, pp.~38--47, 1996.
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="mb-4">
+    <h1 class="page-title">Data Merek Smartphone</h1>
+    <p class="page-subtitle mb-0">Daftar produsen perangkat yang terdaftar dalam sistem.</p>
+</div>
+
+{% if session.get('peran') == 'admin' %}
+<form method="POST" class="card-minimal p-4 mb-4">
+    <input type="hidden" name="aksi" value="tambah">
+    <div class="row g-3 align-items-end">
+        <div class="col-md-5">
+            <label class="form-label small fw-semibold text-secondary">Nama Merek</label>
+            <input type="text" name="nama_merek" class="form-control" placeholder="Contoh: Samsung" required>
+        </div>
+        <div class="col-md-5">
+            <label class="form-label small fw-semibold text-secondary">Negara Asal (Opsional)</label>
+            <input type="text" name="negara_asal" class="form-control" placeholder="Contoh: Korea Selatan">
+        </div>
+        <div class="col-md-2">
+            <button class="btn btn-blue w-100"><i class="bi bi-plus-lg me-1"></i> Tambah</button>
+        </div>
+    </div>
+</form>
+{% endif %}
+
+<div class="card-minimal overflow-hidden">
+    <div class="table-responsive">
+        <table class="table table-minimal align-middle">
+            <thead>
+                <tr>
+                    <th style="width:80px;">ID</th>
+                    <th>Nama Merek</th>
+                    <th>Negara Asal</th>
+                    <th>Jumlah Model</th>
+                    {% if session.get('peran') == 'admin' %}<th class="text-end" style="width:100px;">Aksi</th>{% endif %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for m in merek_list %}
+                <tr>
+                    <td class="text-muted">#{{ m.id_merek }}</td>
+                    <td class="fw-semibold text-dark">{{ m.nama_merek }}</td>
+                    <td class="text-muted">{{ m.negara_asal or '-' }}</td>
+                    <td><span class="badge bg-primary-subtle text-primary rounded-pill px-3">{{ m.jumlah_hp }} Unit</span></td>
+                    {% if session.get('peran') == 'admin' %}
+                    <td class="text-end">
+                        <form method="POST" onsubmit="return confirm('Hapus merek ini?')" class="d-inline">
+                            <input type="hidden" name="aksi" value="hapus">
+                            <input type="hidden" name="id_merek" value="{{ m.id_merek }}">
+                            <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                        </form>
+                    </td>
+                    {% endif %}
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

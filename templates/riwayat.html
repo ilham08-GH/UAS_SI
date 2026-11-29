@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="page-title">Riwayat Perhitungan</h1>
+        <p class="page-subtitle mb-0">Arsip sesi perankingan MOORA beserta snapshot bobotnya.</p>
+    </div>
+    <a href="{{ url_for('hitung') }}" class="btn btn-blue"><i class="bi bi-plus-lg me-1"></i> Sesi Baru</a>
+</div>
+
+<div class="card-minimal overflow-hidden">
+    <div class="table-responsive">
+        <table class="table table-minimal align-middle">
+            <thead>
+                <tr>
+                    <th>ID Sesi</th>
+                    <th>Waktu Perhitungan</th>
+                    <th>Pengguna</th>
+                    <th>Alternatif</th>
+                    <th>Catatan</th>
+                    <th class="text-end">Aksi</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for s in sessions %}
+                <tr>
+                    <td class="fw-bold text-primary">#{{ s.id_perhitungan }}</td>
+                    <td>{{ s.tanggal_hitung }}</td>
+                    <td><span class="badge bg-light text-dark border">{{ s.username }}</span></td>
+                    <td>{{ s.jumlah_alternatif }} Model</td>
+                    <td class="text-muted">{{ s.catatan or '-' }}</td>
+                    <td class="text-end">
+                        <a href="{{ url_for('detail_perhitungan', id_perhitungan=s.id_perhitungan) }}" class="btn btn-sm btn-outline-blue">
+                            Buka Laporan <i class="bi bi-arrow-right ms-1"></i>
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

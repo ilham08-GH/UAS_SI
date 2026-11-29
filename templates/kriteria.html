@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="mb-4">
+    <h1 class="page-title">Kriteria &amp; Bobot Default</h1>
+    <p class="page-subtitle mb-0">Pengaturan atribut penilaian dan bobot standar metode MOORA.</p>
+</div>
+
+<form method="POST" class="card-minimal overflow-hidden">
+    <div class="table-responsive">
+        <table class="table table-minimal align-middle">
+            <thead>
+                <tr>
+                    <th style="width:90px;">Kode</th>
+                    <th>Nama Kriteria</th>
+                    <th>Kolom Referensi</th>
+                    <th style="width:160px;">Tipe Kriteria</th>
+                    <th style="width:180px;">Bobot Default</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for k in kriteria_list %}
+                <tr>
+                    <td class="fw-bold text-primary">{{ k.kode }}</td>
+                    <td class="fw-semibold text-dark">{{ k.nama_kriteria }}</td>
+                    <td><code class="text-secondary bg-light px-2 py-1 rounded">{{ k.kolom_referensi }}</code></td>
+                    <td>
+                        <select name="tipe_{{ k.id_kriteria }}" class="form-select form-select-sm" {{ 'disabled' if session.get('peran') != 'admin' else '' }}>
+                            <option value="benefit" {{ 'selected' if k.tipe == 'benefit' else '' }}>benefit</option>
+                            <option value="cost" {{ 'selected' if k.tipe == 'cost' else '' }}>cost</option>
+                        </select>
+                    </td>
+                    <td>
+                        <input type="number" step="0.01" name="bobot_{{ k.id_kriteria }}" class="form-control form-control-sm" value="{{ k.bobot_default }}" {{ 'readonly' if session.get('peran') != 'admin' else '' }}>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+            <tfoot>
+                <tr class="bg-light">
+                    <td colspan="4" class="text-end fw-semibold text-secondary py-3">Total Bobot Default:</td>
+                    <td class="fw-bold text-primary py-3 px-3">{{ "%.2f"|format(total_bobot) }}</td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+    {% if session.get('peran') == 'admin' %}
+    <div class="p-3 bg-white border-top text-end">
+        <button class="btn btn-blue">Simpan Perubahan Bobot</button>
+    </div>
+    {% endif %}
+</form>
+{% endblock %}
