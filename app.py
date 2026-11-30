@@ -1,6 +1,6 @@
 from functools import wraps
 from flask import Flask, render_template, request, redirect, url_for, session, flash
-from werkzeug.security import check_password_hash
+from werkzeug.security import check_password_hash, generate_password_hash
 from moora import get_db, run_moora_session
 
 app = Flask(__name__)
@@ -14,11 +14,6 @@ def login_required(f):
             return redirect(url_for("login"))
         return f(*args, **kwargs)
     return decorated
-
-@app.route("/register")
-def register():
-    flash("Pendaftaran publik tidak tersedia. Pembuatan akun dilakukan oleh Administrator pada menu Kelola Pengguna.", "info")
-    return redirect(url_for("login"))
 
 @app.route("/login", methods=["GET", "POST"])
 def login():
@@ -248,49 +243,88 @@ def detail_perhitungan(id_perhitungan):
 @login_required
 def pengguna():
     if session.get("peran") != "admin":
-        flash("Akses ditolak! Hanya Administrator yang dapat mengelola pengguna.", "danger")
+        flash("Akses ditolak! Hanya Administrator yang dapat mengelola data pengguna.", "danger")
         return redirect(url_for("index"))
-
+    
     conn = get_db()
     cur = conn.cursor()
+    
     if request.method == "POST":
         aksi = request.form.get("aksi")
+        
         if aksi == "tambah":
             username = request.form.get("username", "").strip()
             password = request.form.get("password", "")
             peran = request.form.get("peran", "pegawai")
-
-            if not username or len(username) < 3:
-                flash("Username minimal 3 karakter!", "danger")
-            elif not password or len(password) < 4:
-                flash("Password minimal 4 karakter!", "danger")
-            elif peran not in ["admin", "editor", "pegawai"]:
-                flash("Peran pengguna tidak valid!", "danger")
+            
+            if len(username) < 3 or len(password) < 4:
+                flash("Username minimal 3 karakter dan password minimal 4 karakter!", "danger")
             else:
                 cur.execute("SELECT id_pengguna FROM pengguna WHERE username = ?", (username,))
                 if cur.fetchone():
-                    flash(f"Username '{username}' sudah digunakan!", "warning")
+                    flash(f"Username '{username}' sudah terdaftar! Gunakan username lain.", "warning")
                 else:
-                    pw_hash = generate_password_hash(password)
+                    pwd_hash = generate_password_hash(password)
                     cur.execute(
                         "INSERT INTO pengguna (username, password_hash, peran) VALUES (?, ?, ?)",
-                        (username, pw_hash, peran)
+                        (username, pwd_hash, peran)
                     )
                     conn.commit()
-                    flash(f"Pengguna '{username}' ({peran}) berhasil ditambahkan!", "success")
-
-        elif aksi == "hapus":
-            id_user = request.form.get("id_pengguna", type=int)
-            if id_user == session.get("id_pengguna"):
-                flash("Anda tidak dapat menghapus akun Anda sendiri!", "danger")
+                    flash(f"Pengguna baru '{username}' dengan peran '{peran}' berhasil ditambahkan!", "success")
+        
+        elif aksi == "edit":
+            id_pengguna = request.form.get("id_pengguna")
+            username = request.form.get("username", "").strip()
+            peran = request.form.get("peran", "pegawai")
+            new_password = request.form.get("password", "").strip()
+            
+            if len(username) < 3:
+                flash("Username minimal 3 karakter!", "danger")
             else:
-                cur.execute("DELETE FROM pengguna WHERE id_pengguna = ?", (id_user,))
+                cur.execute("SELECT id_pengguna FROM pengguna WHERE username = ? AND id_pengguna != ?", (username, id_pengguna))
+                if cur.fetchone():
+                    flash(f"Username '{username}' sudah dipakai oleh akun lain!", "warning")
+                else:
+                    if new_password:
+                        if len(new_password) < 4:
+                            flash("Password baru minimal 4 karakter!", "danger")
+                        else:
+                            pwd_hash = generate_password_hash(new_password)
+                            cur.execute(
+                                "UPDATE pengguna SET username = ?, peran = ?, password_hash = ? WHERE id_pengguna = ?",
+                                (username, peran, pwd_hash, id_pengguna)
+                            )
+                            conn.commit()
+                            if int(id_pengguna) == session.get("id_pengguna"):
+                                session["username"] = username
+                                session["peran"] = peran
+                            flash(f"Data pengguna '{username}' dan password berhasil diperbarui!", "success")
+                    else:
+                        cur.execute(
+                            "UPDATE pengguna SET username = ?, peran = ? WHERE id_pengguna = ?",
+                            (username, peran, id_pengguna)
+                        )
+                        conn.commit()
+                        if int(id_pengguna) == session.get("id_pengguna"):
+                            session["username"] = username
+                            session["peran"] = peran
+                        flash(f"Data pengguna '{username}' ({peran}) berhasil diperbarui!", "success")
+        
+        elif aksi == "hapus":
+            id_pengguna = request.form.get("id_pengguna")
+            if str(id_pengguna) == str(session.get("id_pengguna")):
+                flash("Anda tidak dapat menghapus akun Anda sendiri saat sedang login!", "warning")
+            else:
+                cur.execute("DELETE FROM pengguna WHERE id_pengguna = ?", (id_pengguna,))
                 conn.commit()
-                flash("Pengguna berhasil dihapus.", "success")
+                flash("Akun pengguna berhasil dihapus!", "success")
+        
+        cur.close()
+        conn.close()
         return redirect(url_for("pengguna"))
-
+    
     cur.execute("SELECT id_pengguna, username, peran, dibuat_pada FROM pengguna ORDER BY id_pengguna ASC")
-    user_list = [dict(r) for r in cur.fetchall()]
+    user_list = cur.fetchall()
     cur.close()
     conn.close()
     return render_template("pengguna.html", user_list=user_list)

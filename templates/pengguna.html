@@ -19,7 +19,7 @@
                     <th>Username</th>
                     <th>Peran (Hak Akses)</th>
                     <th>Dibuat Pada</th>
-                    <th class="text-end" style="width:120px;">Aksi</th>
+                    <th class="text-end" style="width:140px;">Aksi</th>
                 </tr>
             </thead>
             <tbody>
@@ -53,13 +53,16 @@
                         {% endif %}
                     </td>
                     <td class="text-muted small">{{ u.dibuat_pada }}</td>
-                    <td class="text-end">
+                    <td class="text-end text-nowrap">
+                        <button type="button" class="btn btn-sm btn-outline-primary me-1" data-bs-toggle="modal" data-bs-target="#modalEditUser{{ u.id_pengguna }}" title="Edit Pengguna">
+                            <i class="bi bi-pencil-square"></i>
+                        </button>
                         {% if u.id_pengguna == session.get('id_pengguna') %}
-                        <button class="btn btn-sm btn-light text-muted border-0" disabled title="Tidak bisa menghapus akun sendiri">
+                        <button class="btn btn-sm btn-light text-muted border" disabled title="Tidak bisa menghapus akun sendiri yang sedang aktif">
                             <i class="bi bi-slash-circle"></i>
                         </button>
                         {% else %}
-                        <form method="POST" onsubmit="return confirm('Hapus pengguna \'{{ u.username }}\'?')" class="d-inline">
+                        <form method="POST" onsubmit="return confirm('Apakah Anda yakin ingin menghapus pengguna \'{{ u.username }}\'?')" class="d-inline">
                             <input type="hidden" name="aksi" value="hapus">
                             <input type="hidden" name="id_pengguna" value="{{ u.id_pengguna }}">
                             <button type="submit" class="btn btn-sm btn-outline-danger" title="Hapus Pengguna">
@@ -69,6 +72,45 @@
                         {% endif %}
                     </td>
                 </tr>
+
+                <!-- Modal Edit Pengguna -->
+                <div class="modal fade" id="modalEditUser{{ u.id_pengguna }}" tabindex="-1" aria-labelledby="modalEditUserLabel{{ u.id_pengguna }}" aria-hidden="true">
+                    <div class="modal-dialog">
+                        <form method="POST" class="modal-content border-0 shadow">
+                            <input type="hidden" name="aksi" value="edit">
+                            <input type="hidden" name="id_pengguna" value="{{ u.id_pengguna }}">
+                            <div class="modal-header border-bottom">
+                                <h5 class="modal-title fw-bold" id="modalEditUserLabel{{ u.id_pengguna }}">
+                                    <i class="bi bi-pencil-square text-primary me-2"></i>Edit Pengguna: {{ u.username }}
+                                </h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                            </div>
+                            <div class="modal-body p-4 text-start">
+                                <div class="mb-3">
+                                    <label class="form-label small fw-semibold text-secondary">Username</label>
+                                    <input type="text" name="username" class="form-control" value="{{ u.username }}" placeholder="Username unik (min. 3 karakter)" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label small fw-semibold text-secondary">Password Baru (Opsional)</label>
+                                    <input type="password" name="password" class="form-control" placeholder="Kosongkan jika tidak ingin mengubah password">
+                                    <small class="text-muted d-block mt-1" style="font-size:0.75rem;">Biarkan kosong jika tidak ingin mengubah password akun.</small>
+                                </div>
+                                <div class="mb-2">
+                                    <label class="form-label small fw-semibold text-secondary">Peran &amp; Hak Akses</label>
+                                    <select name="peran" class="form-select" required>
+                                        <option value="pegawai" {{ 'selected' if u.peran == 'pegawai' else '' }}>Pegawai — Hanya Melihat HP &amp; Menghitung MOORA</option>
+                                        <option value="editor" {{ 'selected' if u.peran == 'editor' else '' }}>Editor — Kelola Data HP &amp; Merek (Tidak Bisa Kelola User)</option>
+                                        <option value="admin" {{ 'selected' if u.peran == 'admin' else '' }}>Administrator — Akses Penuh Termasuk Kelola User</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="modal-footer border-top bg-light">
+                                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Batal</button>
+                                <button type="submit" class="btn btn-blue btn-sm px-3">Simpan Perubahan</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
                 {% endfor %}
             </tbody>
         </table>
@@ -101,7 +143,7 @@
                         <option value="admin">Administrator — Akses Penuh Termasuk Kelola User</option>
                     </select>
                     <small class="text-muted mt-1 d-block" style="font-size:0.75rem;">
-                        <strong>Catatan:</strong> Editor memiliki kewenangan mengedit data master HP dan kriteria, namun tidak dapat menambah/menghapus pengguna.
+                        <strong>Catatan:</strong> Editor memiliki kewenangan mengedit data master HP dan kriteria, namun tidak dapat mengelola akun pengguna.
                     </small>
                 </div>
             </div>
