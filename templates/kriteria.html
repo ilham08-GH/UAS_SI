@@ -24,13 +24,13 @@
                     <td class="fw-semibold text-dark">{{ k.nama_kriteria }}</td>
                     <td><code class="text-secondary bg-light px-2 py-1 rounded">{{ k.kolom_referensi }}</code></td>
                     <td>
-                        <select name="tipe_{{ k.id_kriteria }}" class="form-select form-select-sm" {{ 'disabled' if session.get('peran') != 'admin' else '' }}>
+                        <select name="tipe_{{ k.id_kriteria }}" class="form-select form-select-sm" {{ 'disabled' if session.get('peran') not in ['admin', 'editor'] else '' }}>
                             <option value="benefit" {{ 'selected' if k.tipe == 'benefit' else '' }}>benefit</option>
                             <option value="cost" {{ 'selected' if k.tipe == 'cost' else '' }}>cost</option>
                         </select>
                     </td>
                     <td>
-                        <input type="number" step="0.01" name="bobot_{{ k.id_kriteria }}" class="form-control form-control-sm" value="{{ k.bobot_default }}" {{ 'readonly' if session.get('peran') != 'admin' else '' }}>
+                        <input type="number" step="0.01" name="bobot_{{ k.id_kriteria }}" class="form-control form-control-sm" value="{{ k.bobot_default }}" {{ 'readonly' if session.get('peran') not in ['admin', 'editor'] else '' }}>
                     </td>
                 </tr>
                 {% endfor %}
@@ -43,7 +43,7 @@
             </tfoot>
         </table>
     </div>
-    {% if session.get('peran') == 'admin' %}
+    {% if session.get('peran') in ['admin', 'editor'] %}
     <div class="p-3 bg-white border-top text-end">
         <button class="btn btn-blue">Simpan Perubahan Bobot</button>
     </div>

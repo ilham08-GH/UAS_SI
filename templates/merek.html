@@ -5,7 +5,7 @@
     <p class="page-subtitle mb-0">Daftar produsen perangkat yang terdaftar dalam sistem.</p>
 </div>
 
-{% if session.get('peran') == 'admin' %}
+{% if session.get('peran') in ['admin', 'editor'] %}
 <form method="POST" class="card-minimal p-4 mb-4">
     <input type="hidden" name="aksi" value="tambah">
     <div class="row g-3 align-items-end">
@@ -33,7 +33,7 @@
                     <th>Nama Merek</th>
                     <th>Negara Asal</th>
                     <th>Jumlah Model</th>
-                    {% if session.get('peran') == 'admin' %}<th class="text-end" style="width:100px;">Aksi</th>{% endif %}
+                    {% if session.get('peran') in ['admin', 'editor'] %}<th class="text-end" style="width:120px;">Aksi</th>{% endif %}
                 </tr>
             </thead>
             <tbody>
@@ -43,16 +43,51 @@
                     <td class="fw-semibold text-dark">{{ m.nama_merek }}</td>
                     <td class="text-muted">{{ m.negara_asal or '-' }}</td>
                     <td><span class="badge bg-primary-subtle text-primary rounded-pill px-3">{{ m.jumlah_hp }} Unit</span></td>
-                    {% if session.get('peran') == 'admin' %}
-                    <td class="text-end">
-                        <form method="POST" onsubmit="return confirm('Hapus merek ini?')" class="d-inline">
+                    {% if session.get('peran') in ['admin', 'editor'] %}
+                    <td class="text-end text-nowrap">
+                        <button type="button" class="btn btn-sm btn-outline-primary me-1" data-bs-toggle="modal" data-bs-target="#modalEditMerek{{ m.id_merek }}" title="Edit Merek">
+                            <i class="bi bi-pencil-square"></i>
+                        </button>
+                        <form method="POST" onsubmit="return confirm('Hapus merek \'{{ m.nama_merek }}\'?')" class="d-inline">
                             <input type="hidden" name="aksi" value="hapus">
                             <input type="hidden" name="id_merek" value="{{ m.id_merek }}">
-                            <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                            <button class="btn btn-sm btn-outline-danger" title="Hapus"><i class="bi bi-trash"></i></button>
                         </form>
                     </td>
                     {% endif %}
                 </tr>
+
+                {% if session.get('peran') in ['admin', 'editor'] %}
+                <!-- Modal Edit Merek -->
+                <div class="modal fade text-start" id="modalEditMerek{{ m.id_merek }}" tabindex="-1" aria-labelledby="modalEditMerekLabel{{ m.id_merek }}" aria-hidden="true">
+                    <div class="modal-dialog modal-dialog-centered">
+                        <form method="POST" class="modal-content border-0 shadow rounded-4">
+                            <input type="hidden" name="aksi" value="edit">
+                            <input type="hidden" name="id_merek" value="{{ m.id_merek }}">
+                            <div class="modal-header border-bottom">
+                                <h5 class="modal-title fw-bold" id="modalEditMerekLabel{{ m.id_merek }}">
+                                    <i class="bi bi-pencil-square text-primary me-2"></i>Edit Merek: {{ m.nama_merek }}
+                                </h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                            </div>
+                            <div class="modal-body row g-3 p-4">
+                                <div class="col-12">
+                                    <label class="form-label small fw-semibold text-secondary">Nama Merek</label>
+                                    <input type="text" name="nama_merek" class="form-control" value="{{ m.nama_merek }}" required>
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label small fw-semibold text-secondary">Negara Asal (Opsional)</label>
+                                    <input type="text" name="negara_asal" class="form-control" value="{{ m.negara_asal or '' }}" placeholder="Contoh: Korea Selatan">
+                                </div>
+                            </div>
+                            <div class="modal-footer border-top bg-light">
+                                <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Batal</button>
+                                <button type="submit" class="btn btn-blue btn-sm px-3">Simpan Perubahan</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+                {% endif %}
                 {% endfor %}
             </tbody>
         </table>

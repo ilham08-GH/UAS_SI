@@ -74,7 +74,7 @@ def index():
 def smartphone():
     conn = get_db()
     cur = conn.cursor()
-    if request.method == "POST" and session.get("peran") == "admin":
+    if request.method == "POST" and session.get("peran") in ["admin", "editor"]:
         aksi = request.form.get("aksi")
         if aksi == "tambah":
             cur.execute("""
@@ -88,6 +88,22 @@ def smartphone():
             ))
             conn.commit()
             flash("Data smartphone berhasil ditambahkan.", "success")
+        elif aksi == "edit":
+            id_smartphone = request.form.get("id_smartphone")
+            cur.execute("""
+                UPDATE smartphone SET
+                    id_merek = ?, nama_model = ?, ram_mb = ?, kamera_mp = ?,
+                    storage_gb = ?, baterai_mah = ?, layar_inci = ?, harga_inr = ?
+                WHERE id_smartphone = ?
+            """, (
+                request.form["id_merek"], request.form["nama_model"].strip(),
+                request.form["ram_mb"], request.form["kamera_mp"],
+                request.form["storage_gb"], request.form["baterai_mah"],
+                request.form["layar_inci"], request.form["harga_inr"],
+                id_smartphone
+            ))
+            conn.commit()
+            flash(f"Data smartphone '{request.form['nama_model'].strip()}' berhasil diperbarui.", "success")
         elif aksi == "hapus":
             try:
                 cur.execute("DELETE FROM smartphone WHERE id_smartphone = ?", (request.form["id_smartphone"],))
@@ -133,13 +149,18 @@ def smartphone():
 def merek():
     conn = get_db()
     cur = conn.cursor()
-    if request.method == "POST" and session.get("peran") == "admin":
+    if request.method == "POST" and session.get("peran") in ["admin", "editor"]:
         aksi = request.form.get("aksi")
         if aksi == "tambah":
             cur.execute("INSERT OR IGNORE INTO merek (nama_merek, negara_asal) VALUES (?, ?)",
                         (request.form["nama_merek"].strip(), request.form.get("negara_asal", "").strip() or None))
             conn.commit()
             flash("Merek berhasil ditambahkan.", "success")
+        elif aksi == "edit":
+            cur.execute("UPDATE merek SET nama_merek = ?, negara_asal = ? WHERE id_merek = ?",
+                        (request.form["nama_merek"].strip(), request.form.get("negara_asal", "").strip() or None, request.form["id_merek"]))
+            conn.commit()
+            flash("Data merek berhasil diperbarui.", "success")
         elif aksi == "hapus":
             try:
                 cur.execute("DELETE FROM merek WHERE id_merek = ?", (request.form["id_merek"],))
@@ -159,7 +180,7 @@ def merek():
 def kriteria():
     conn = get_db()
     cur = conn.cursor()
-    if request.method == "POST" and session.get("peran") == "admin":
+    if request.method == "POST" and session.get("peran") in ["admin", "editor"]:
         cur.execute("SELECT id_kriteria FROM kriteria")
         for row in cur.fetchall():
             kid = row["id_kriteria"]
