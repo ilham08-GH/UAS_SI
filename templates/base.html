@@ -1,14 +1,12 @@
 <!DOCTYPE html>
 <html lang="id">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SPK MOORA — Pemilihan Smartphone Android</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
-        rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
     <style>
@@ -236,151 +234,123 @@
         }
 
         @media print {
-            .no-print {
-                display: none !important;
-            }
-
-            body {
-                background: #ffffff;
-            }
+            .no-print { display: none !important; }
+            body { background: #ffffff; }
         }
     </style>
 </head>
-
 <body>
 
-    <!-- TOPBAR NAVBAR KHUSUS MOBILE (Hanya Tampil di Layar HP < 768px) -->
-    <nav class="navbar navbar-dark mobile-navbar d-md-none sticky-top px-3 py-2 no-print shadow-sm">
-        <div class="container-fluid p-0 d-flex justify-content-between align-items-center">
-            <a class="navbar-brand fw-bold d-flex align-items-center gap-2 mb-0" href="{{ url_for('index') }}"
-                style="font-size: 1.1rem; color: #ffffff;">
-                <i class="bi bi-phone-fill text-info fs-5"></i>
-                <span>SPK MOORA</span>
-            </a>
-            <div class="d-flex align-items-center gap-2">
-                <span class="badge bg-light bg-opacity-25 text-white small d-none d-sm-inline">{{
-                    session.get('username') }}</span>
-                <button class="btn btn-outline-light btn-sm d-flex align-items-center gap-1 px-2 py-1" type="button"
-                    data-bs-toggle="offcanvas" data-bs-target="#sidebarMenu" aria-controls="sidebarMenu"
-                    aria-label="Buka Menu">
-                    <i class="bi bi-list fs-5"></i>
-                    <span class="small fw-semibold">Menu</span>
-                </button>
-            </div>
-        </div>
-    </nav>
-
-    <div class="container-fluid">
-        <div class="row">
-            <!-- SIDEBAR: OFFCANVAS DI MOBILE, STATIC COLUMN DI DESKTOP -->
-            <aside class="col-md-3 col-lg-2 p-0 sidebar-desktop-col no-print">
-                <div class="offcanvas-md offcanvas-start sidebar h-100 d-flex flex-column" tabindex="-1"
-                    id="sidebarMenu" aria-labelledby="sidebarMenuLabel">
-
-                    <!-- Header Khusus Mobile (Menampilkan Tombol Tutup X) -->
-                    <div class="offcanvas-header d-md-none px-3 py-3 border-bottom border-white border-opacity-10"
-                        style="background-color: var(--sidebar-header);">
-                        <div class="d-flex align-items-center gap-2">
-                            <i class="bi bi-phone-fill text-info fs-4"></i>
-                            <div>
-                                <h6 class="offcanvas-title fw-bold text-white mb-0" id="sidebarMenuLabel">SPK MOORA</h6>
-                                <small class="text-white-50" style="font-size: 0.72rem;">UTM &bull; Teknik
-                                    Informatika</small>
-                            </div>
-                        </div>
-                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas"
-                            data-bs-target="#sidebarMenu" aria-label="Tutup"></button>
-                    </div>
-
-                    <!-- Brand Header (Desktop) -->
-                    <div class="text-center pt-4 pb-3 px-3 d-none d-md-block">
-                        <div class="d-inline-flex align-items-center justify-content-center mb-2"
-                            style="width: 50px; height: 50px; border-radius: 12px; background: rgba(56, 189, 248, 0.15); border: 1px solid rgba(56, 189, 248, 0.3);">
-                            <i class="bi bi-phone-fill text-info fs-3"></i>
-                        </div>
-                        <h5 class="fw-bold text-white mb-0" style="letter-spacing: -0.01em;">SPK MOORA</h5>
-                        <small class="text-white-50" style="font-size: 0.78rem;">UTM &bull; Teknik Informatika</small>
-                    </div>
-
-                    <!-- Navigasi Menu -->
-                    <div class="nav-section flex-grow-1 px-3 py-2 overflow-y-auto">
-                        <div class="nav-header-label">Menu Utama</div>
-                        <a href="{{ url_for('index') }}"
-                            class="nav-link-custom {{ 'active' if request.endpoint == 'index' else '' }}">
-                            <i class="bi bi-speedometer2"></i> <span>Dashboard</span>
-                        </a>
-                        <a href="{{ url_for('hitung') }}"
-                            class="nav-link-custom {{ 'active' if request.endpoint == 'hitung' else '' }}">
-                            <i class="bi bi-calculator"></i> <span>Hitung MOORA</span>
-                        </a>
-                        <a href="{{ url_for('riwayat') }}"
-                            class="nav-link-custom {{ 'active' if request.endpoint in ['riwayat', 'detail_perhitungan'] else '' }}">
-                            <i class="bi bi-clock-history"></i> <span>Riwayat &amp; Hasil</span>
-                        </a>
-
-                        <div class="nav-header-label mt-3">Master Data</div>
-                        <a href="{{ url_for('smartphone') }}"
-                            class="nav-link-custom {{ 'active' if request.endpoint == 'smartphone' else '' }}">
-                            <i class="bi bi-phone"></i> <span>Data Smartphone</span>
-                        </a>
-                        <a href="{{ url_for('merek') }}"
-                            class="nav-link-custom {{ 'active' if request.endpoint == 'merek' else '' }}">
-                            <i class="bi bi-tags"></i> <span>Data Merek</span>
-                        </a>
-                        <a href="{{ url_for('kriteria') }}"
-                            class="nav-link-custom {{ 'active' if request.endpoint == 'kriteria' else '' }}">
-                            <i class="bi bi-sliders"></i> <span>Kriteria &amp; Bobot</span>
-                        </a>
-                        {% if session.get('peran') == 'admin' %}
-                        <a href="{{ url_for('pengguna') }}"
-                            class="nav-link-custom {{ 'active' if request.endpoint == 'pengguna' else '' }}">
-                            <i class="bi bi-person-gear"></i> <span>Data Pengguna (Akun)</span>
-                        </a>
-                        {% endif %}
-                    </div>
-
-                    <!-- User Footer & Logout Menyatu Harmonis -->
-                    <div class="sidebar-user-footer p-3 mt-auto">
-                        <div class="d-flex align-items-center gap-2 mb-2">
-                            <div class="d-flex align-items-center justify-content-center fw-bold"
-                                style="width: 36px; height: 36px; border-radius: 50%; background: rgba(56, 189, 248, 0.2); color: #7dd3fc; font-size: 0.9rem;">
-                                {{ session.get('username', 'U')[0]|upper }}
-                            </div>
-                            <div class="overflow-hidden">
-                                <div class="fw-bold text-white small text-truncate">{{ session.get('username') }}</div>
-                                <small class="text-white-50"
-                                    style="font-size: 0.72rem; text-transform: capitalize;">Peran: {{
-                                    session.get('peran') }}</small>
-                            </div>
-                        </div>
-                        <a href="{{ url_for('logout') }}"
-                            class="btn btn-sm btn-logout w-100 d-flex align-items-center justify-content-center gap-2">
-                            <i class="bi bi-box-arrow-left"></i> <span>Logout</span>
-                        </a>
-                    </div>
-
-                </div>
-            </aside>
-
-            <!-- KONTEN UTAMA -->
-            <main class="col-md-9 col-lg-10 p-3 p-md-4">
-                {% with messages = get_flashed_messages(with_categories=true) %}
-                {% if messages %}
-                {% for cat, msg in messages %}
-                <div
-                    class="alert alert-{{ 'primary' if cat == 'success' else cat }} border-0 shadow-sm alert-dismissible fade show no-print rounded-3 mb-4">
-                    {{ msg }}
-                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-                </div>
-                {% endfor %}
-                {% endif %}
-                {% endwith %}
-                {% block content %}{% endblock %}
-            </main>
+<!-- TOPBAR NAVBAR KHUSUS MOBILE (Hanya Tampil di Layar HP < 768px) -->
+<nav class="navbar navbar-dark mobile-navbar d-md-none sticky-top px-3 py-2 no-print shadow-sm">
+    <div class="container-fluid p-0 d-flex justify-content-between align-items-center">
+        <a class="navbar-brand fw-bold d-flex align-items-center gap-2 mb-0" href="{{ url_for('index') }}" style="font-size: 1.1rem; color: #ffffff;">
+            <i class="bi bi-phone-fill text-info fs-5"></i>
+            <span>SPK MOORA</span>
+        </a>
+        <div class="d-flex align-items-center gap-2">
+            <span class="badge bg-light bg-opacity-25 text-white small d-none d-sm-inline">{{ session.get('username') }}</span>
+            <button class="btn btn-outline-light btn-sm d-flex align-items-center gap-1 px-2 py-1" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebarMenu" aria-controls="sidebarMenu" aria-label="Buka Menu">
+                <i class="bi bi-list fs-5"></i>
+                <span class="small fw-semibold">Menu</span>
+            </button>
         </div>
     </div>
+</nav>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<div class="container-fluid">
+    <div class="row">
+        <!-- SIDEBAR: OFFCANVAS DI MOBILE, STATIC COLUMN DI DESKTOP -->
+        <aside class="col-md-3 col-lg-2 p-0 sidebar-desktop-col no-print">
+            <div class="offcanvas-md offcanvas-start sidebar h-100 d-flex flex-column" tabindex="-1" id="sidebarMenu" aria-labelledby="sidebarMenuLabel">
+
+                <!-- Header Khusus Mobile (Menampilkan Tombol Tutup X) -->
+                <div class="offcanvas-header d-md-none px-3 py-3 border-bottom border-white border-opacity-10" style="background-color: var(--sidebar-header);">
+                    <div class="d-flex align-items-center gap-2">
+                        <i class="bi bi-phone-fill text-info fs-4"></i>
+                        <div>
+                            <h6 class="offcanvas-title fw-bold text-white mb-0" id="sidebarMenuLabel">SPK MOORA</h6>
+                            <small class="text-white-50" style="font-size: 0.72rem;">UTM &bull; Teknik Informatika</small>
+                        </div>
+                    </div>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" data-bs-target="#sidebarMenu" aria-label="Tutup"></button>
+                </div>
+
+                <!-- Brand Header (Desktop) -->
+                <div class="text-center pt-4 pb-3 px-3 d-none d-md-block">
+                    <div class="d-inline-flex align-items-center justify-content-center mb-2" style="width: 50px; height: 50px; border-radius: 12px; background: rgba(56, 189, 248, 0.15); border: 1px solid rgba(56, 189, 248, 0.3);">
+                        <i class="bi bi-phone-fill text-info fs-3"></i>
+                    </div>
+                    <h5 class="fw-bold text-white mb-0" style="letter-spacing: -0.01em;">SPK MOORA</h5>
+                    <small class="text-white-50" style="font-size: 0.78rem;">UTM &bull; Teknik Informatika</small>
+                </div>
+
+                <!-- Navigasi Menu -->
+                <div class="nav-section flex-grow-1 px-3 py-2 overflow-y-auto">
+                    <div class="nav-header-label">Menu Utama</div>
+                    <a href="{{ url_for('index') }}" class="nav-link-custom {{ 'active' if request.endpoint == 'index' else '' }}">
+                        <i class="bi bi-speedometer2"></i> <span>Dashboard</span>
+                    </a>
+                    <a href="{{ url_for('hitung') }}" class="nav-link-custom {{ 'active' if request.endpoint == 'hitung' else '' }}">
+                        <i class="bi bi-calculator"></i> <span>Hitung MOORA</span>
+                    </a>
+                    <a href="{{ url_for('riwayat') }}" class="nav-link-custom {{ 'active' if request.endpoint in ['riwayat', 'detail_perhitungan'] else '' }}">
+                        <i class="bi bi-clock-history"></i> <span>Riwayat &amp; Hasil</span>
+                    </a>
+
+                    <div class="nav-header-label mt-3">Master Data</div>
+                    <a href="{{ url_for('smartphone') }}" class="nav-link-custom {{ 'active' if request.endpoint == 'smartphone' else '' }}">
+                        <i class="bi bi-phone"></i> <span>Data Smartphone</span>
+                    </a>
+                    <a href="{{ url_for('merek') }}" class="nav-link-custom {{ 'active' if request.endpoint == 'merek' else '' }}">
+                        <i class="bi bi-tags"></i> <span>Data Merek</span>
+                    </a>
+                    <a href="{{ url_for('kriteria') }}" class="nav-link-custom {{ 'active' if request.endpoint == 'kriteria' else '' }}">
+                        <i class="bi bi-sliders"></i> <span>Kriteria &amp; Bobot</span>
+                    </a>
+                    {% if session.get('peran') == 'admin' %}
+                    <a href="{{ url_for('pengguna') }}" class="nav-link-custom {{ 'active' if request.endpoint == 'pengguna' else '' }}">
+                        <i class="bi bi-person-gear"></i> <span>Data Pengguna (Akun)</span>
+                    </a>
+                    {% endif %}
+                </div>
+
+                <!-- User Footer & Logout Menyatu Harmonis -->
+                <div class="sidebar-user-footer p-3 mt-auto">
+                    <div class="d-flex align-items-center gap-2 mb-2">
+                        <div class="d-flex align-items-center justify-content-center fw-bold" style="width: 36px; height: 36px; border-radius: 50%; background: rgba(56, 189, 248, 0.2); color: #7dd3fc; font-size: 0.9rem;">
+                            {{ session.get('username', 'U')[0]|upper }}
+                        </div>
+                        <div class="overflow-hidden">
+                            <div class="fw-bold text-white small text-truncate">{{ session.get('username') }}</div>
+                            <small class="text-white-50" style="font-size: 0.72rem; text-transform: capitalize;">Peran: {{ session.get('peran') }}</small>
+                        </div>
+                    </div>
+                    <a href="{{ url_for('logout') }}" class="btn btn-sm btn-logout w-100 d-flex align-items-center justify-content-center gap-2">
+                        <i class="bi bi-box-arrow-left"></i> <span>Logout</span>
+                    </a>
+                </div>
+
+            </div>
+        </aside>
+
+        <!-- KONTEN UTAMA -->
+        <main class="col-md-9 col-lg-10 p-3 p-md-4">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+              {% if messages %}
+                {% for cat, msg in messages %}
+                  <div class="alert alert-{{ 'primary' if cat == 'success' else cat }} border-0 shadow-sm alert-dismissible fade show no-print rounded-3 mb-4">
+                      {{ msg }}
+                      <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                  </div>
+                {% endfor %}
+              {% endif %}
+            {% endwith %}
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 </body>
-
 </html>

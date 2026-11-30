@@ -5,7 +5,7 @@
         <h1 class="page-title">Data Smartphone</h1>
         <p class="page-subtitle mb-0">Total {{ total }} alternatif perangkat dengan 6 spesifikasi kriteria (K1–K6).</p>
     </div>
-    {% if session.get('peran') in ['admin', 'editor'] %}
+    {% if session.get('peran') == 'admin' %}
     <button class="btn btn-blue" data-bs-toggle="modal" data-bs-target="#modalTambah">
         <i class="bi bi-plus-lg me-1"></i> Tambah Smartphone
     </button>
@@ -43,7 +43,7 @@
                     <th>Baterai (mAh)</th>
                     <th>Layar (Inci)</th>
                     <th>Harga (INR)</th>
-                    {% if session.get('peran') in ['admin', 'editor'] %}<th class="text-end" style="width:120px;">Aksi</th>{% endif %}
+                    {% if session.get('peran') == 'admin' %}<th class="text-end">Aksi</th>{% endif %}
                 </tr>
             </thead>
             <tbody>
@@ -58,79 +58,16 @@
                     <td>{{ s.baterai_mah }}</td>
                     <td>{{ s.layar_inci }}</td>
                     <td class="fw-medium">{{ "{:,}".format(s.harga_inr) }}</td>
-                    {% if session.get('peran') in ['admin', 'editor'] %}
-                    <td class="text-end text-nowrap">
-                        <button type="button" class="btn btn-sm btn-outline-primary me-1" data-bs-toggle="modal" data-bs-target="#modalEdit{{ s.id_smartphone }}" title="Edit Smartphone">
-                            <i class="bi bi-pencil-square"></i>
-                        </button>
-                        <form method="POST" onsubmit="return confirm('Hapus smartphone \'{{ s.nama_model }}\'?')" class="d-inline">
+                    {% if session.get('peran') == 'admin' %}
+                    <td class="text-end">
+                        <form method="POST" onsubmit="return confirm('Hapus smartphone ini?')" class="d-inline">
                             <input type="hidden" name="aksi" value="hapus">
                             <input type="hidden" name="id_smartphone" value="{{ s.id_smartphone }}">
-                            <button class="btn btn-sm btn-outline-danger" title="Hapus"><i class="bi bi-trash"></i></button>
+                            <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
                         </form>
                     </td>
                     {% endif %}
                 </tr>
-
-                {% if session.get('peran') in ['admin', 'editor'] %}
-                <!-- Modal Edit Smartphone -->
-                <div class="modal fade text-start" id="modalEdit{{ s.id_smartphone }}" tabindex="-1" aria-labelledby="modalEditLabel{{ s.id_smartphone }}" aria-hidden="true">
-                    <div class="modal-dialog modal-dialog-centered">
-                        <form method="POST" class="modal-content border-0 shadow rounded-4">
-                            <input type="hidden" name="aksi" value="edit">
-                            <input type="hidden" name="id_smartphone" value="{{ s.id_smartphone }}">
-                            <div class="modal-header border-bottom">
-                                <h5 class="modal-title fw-bold" id="modalEditLabel{{ s.id_smartphone }}">
-                                    <i class="bi bi-pencil-square text-primary me-2"></i>Edit Smartphone
-                                </h5>
-                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
-                            </div>
-                            <div class="modal-body row g-3 p-4">
-                                <div class="col-12">
-                                    <label class="form-label small fw-semibold text-secondary">Merek Smartphone</label>
-                                    <select name="id_merek" class="form-select" required>
-                                        {% for m in merek_list %}
-                                            <option value="{{ m.id_merek }}" {{ 'selected' if m.id_merek == s.id_merek else '' }}>{{ m.nama_merek }}</option>
-                                        {% endfor %}
-                                    </select>
-                                </div>
-                                <div class="col-12">
-                                    <label class="form-label small fw-semibold text-secondary">Nama Model</label>
-                                    <input type="text" name="nama_model" class="form-control" value="{{ s.nama_model }}" required>
-                                </div>
-                                <div class="col-6">
-                                    <label class="form-label small fw-semibold text-secondary">RAM (MB) - K1</label>
-                                    <input type="number" name="ram_mb" class="form-control" value="{{ s.ram_mb }}" required>
-                                </div>
-                                <div class="col-6">
-                                    <label class="form-label small fw-semibold text-secondary">Kamera (MP) - K2</label>
-                                    <input type="number" step="0.1" name="kamera_mp" class="form-control" value="{{ s.kamera_mp }}" required>
-                                </div>
-                                <div class="col-6">
-                                    <label class="form-label small fw-semibold text-secondary">Storage (GB) - K3</label>
-                                    <input type="number" step="0.1" name="storage_gb" class="form-control" value="{{ s.storage_gb }}" required>
-                                </div>
-                                <div class="col-6">
-                                    <label class="form-label small fw-semibold text-secondary">Baterai (mAh) - K4</label>
-                                    <input type="number" name="baterai_mah" class="form-control" value="{{ s.baterai_mah }}" required>
-                                </div>
-                                <div class="col-6">
-                                    <label class="form-label small fw-semibold text-secondary">Layar (Inci) - K5</label>
-                                    <input type="number" step="0.01" name="layar_inci" class="form-control" value="{{ s.layar_inci }}" required>
-                                </div>
-                                <div class="col-6">
-                                    <label class="form-label small fw-semibold text-secondary">Harga (INR) - K6</label>
-                                    <input type="number" name="harga_inr" class="form-control" value="{{ s.harga_inr }}" required>
-                                </div>
-                            </div>
-                            <div class="modal-footer border-top bg-light">
-                                <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Batal</button>
-                                <button type="submit" class="btn btn-blue btn-sm px-3">Simpan Perubahan</button>
-                            </div>
-                        </form>
-                    </div>
-                </div>
-                {% endif %}
                 {% endfor %}
             </tbody>
         </table>

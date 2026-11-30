@@ -266,18 +266,14 @@ def pengguna():
     if session.get("peran") != "admin":
         flash("Akses ditolak! Hanya Administrator yang dapat mengelola data pengguna.", "danger")
         return redirect(url_for("index"))
-    
     conn = get_db()
     cur = conn.cursor()
-    
     if request.method == "POST":
         aksi = request.form.get("aksi")
-        
         if aksi == "tambah":
             username = request.form.get("username", "").strip()
             password = request.form.get("password", "")
             peran = request.form.get("peran", "pegawai")
-            
             if len(username) < 3 or len(password) < 4:
                 flash("Username minimal 3 karakter dan password minimal 4 karakter!", "danger")
             else:
@@ -286,19 +282,14 @@ def pengguna():
                     flash(f"Username '{username}' sudah terdaftar! Gunakan username lain.", "warning")
                 else:
                     pwd_hash = generate_password_hash(password)
-                    cur.execute(
-                        "INSERT INTO pengguna (username, password_hash, peran) VALUES (?, ?, ?)",
-                        (username, pwd_hash, peran)
-                    )
+                    cur.execute("INSERT INTO pengguna (username, password_hash, peran) VALUES (?, ?, ?)", (username, pwd_hash, peran))
                     conn.commit()
                     flash(f"Pengguna baru '{username}' dengan peran '{peran}' berhasil ditambahkan!", "success")
-        
         elif aksi == "edit":
             id_pengguna = request.form.get("id_pengguna")
             username = request.form.get("username", "").strip()
             peran = request.form.get("peran", "pegawai")
             new_password = request.form.get("password", "").strip()
-            
             if len(username) < 3:
                 flash("Username minimal 3 karakter!", "danger")
             else:
@@ -311,26 +302,19 @@ def pengguna():
                             flash("Password baru minimal 4 karakter!", "danger")
                         else:
                             pwd_hash = generate_password_hash(new_password)
-                            cur.execute(
-                                "UPDATE pengguna SET username = ?, peran = ?, password_hash = ? WHERE id_pengguna = ?",
-                                (username, peran, pwd_hash, id_pengguna)
-                            )
+                            cur.execute("UPDATE pengguna SET username = ?, peran = ?, password_hash = ? WHERE id_pengguna = ?", (username, peran, pwd_hash, id_pengguna))
                             conn.commit()
                             if int(id_pengguna) == session.get("id_pengguna"):
                                 session["username"] = username
                                 session["peran"] = peran
                             flash(f"Data pengguna '{username}' dan password berhasil diperbarui!", "success")
                     else:
-                        cur.execute(
-                            "UPDATE pengguna SET username = ?, peran = ? WHERE id_pengguna = ?",
-                            (username, peran, id_pengguna)
-                        )
+                        cur.execute("UPDATE pengguna SET username = ?, peran = ? WHERE id_pengguna = ?", (username, peran, id_pengguna))
                         conn.commit()
                         if int(id_pengguna) == session.get("id_pengguna"):
                             session["username"] = username
                             session["peran"] = peran
                         flash(f"Data pengguna '{username}' ({peran}) berhasil diperbarui!", "success")
-        
         elif aksi == "hapus":
             id_pengguna = request.form.get("id_pengguna")
             if str(id_pengguna) == str(session.get("id_pengguna")):
@@ -339,11 +323,9 @@ def pengguna():
                 cur.execute("DELETE FROM pengguna WHERE id_pengguna = ?", (id_pengguna,))
                 conn.commit()
                 flash("Akun pengguna berhasil dihapus!", "success")
-        
         cur.close()
         conn.close()
         return redirect(url_for("pengguna"))
-    
     cur.execute("SELECT id_pengguna, username, peran, dibuat_pada FROM pengguna ORDER BY id_pengguna ASC")
     user_list = cur.fetchall()
     cur.close()
